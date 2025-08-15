@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Basketball Court Check-In</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      background-color: #f2f2f2;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    .button {
+      background-color: #e48c00; /* Darker Orange */
+      color: white;
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.2s;
+    }
+
+    .button:hover {
+      background-color: #cc7a00;
+    }
+
+    .button.selected {
+      background-color: #b56500; /* Even darker for selected state */
+    }
+
+    #checkinBtn {
+      background-color: #228B22; /* Green */
+      font-weight: bold;
+      padding: 12px 24px;
+      font-size: 18px;
+      border-radius: 4px;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    #checkinBtn:hover {
+      background-color: #1e7e1e;
+    }
+
+    #backBtn {
+      background-color: #4CAF50; /* Green */
+      font-weight: bold;
+      padding: 12px 24px;
+      font-size: 18px;
+      border-radius: 4px;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 30px;
+    }
+
+    #backBtn:hover {
+      background-color: #45a049;
+    }
+
+    .form-container {
+      margin-top: 30px;
+    }
+
+    .ticket-box {
+      background-color: white;
+      border: 2px solid #333;
+      border-radius: 12px;
+      padding: 40px;
+      display: inline-block;
+      margin-top: 50px;
+    }
+
+    .ticket-number {
+      font-size: 60px;
+      font-weight: bold;
+      color: #222;
+    }
+
+    .ticket-title {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    #thankYouScreen {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="formScreen">
+    <h1>Basketball Court Check-In</h1>
+
+    <div class="form-container">
+      <h3>Select Court Type:</h3>
+      <button class="button" onclick="setCourt(this, 'Half')">Half</button>
+      <button class="button" onclick="setCourt(this, 'Full')">Full</button>
+
+      <h3>Select Skill Level:</h3>
+      <button class="button" onclick="setSkill(this, 'Beginner')">Beginner</button>
+      <button class="button" onclick="setSkill(this, 'Intermediate')">Intermediate</button>
+      <button class="button" onclick="setSkill(this, 'Advanced')">Advanced</button>
+
+      <h3>Players Needed:</h3>
+      <button class="button" onclick="setPlayers(this, 0)">0</button>
+      <button class="button" onclick="setPlayers(this, 1)">1</button>
+      <button class="button" onclick="setPlayers(this, 2)">2</button>
+      <button class="button" onclick="setPlayers(this, 3)">3</button>
+      <button class="button" onclick="setPlayers(this, 4)">4</button>
+
+      <br><br>
+      <button id="checkinBtn" onclick="submitForm()">Check In</button>
+    </div>
+  </div>
+
+  <div id="thankYouScreen">
+    <div class="ticket-box">
+      <div class="ticket-title">Your Ticket Number</div>
+      <div class="ticket-number" id="ticketDisplay"></div>
+      <button id="backBtn" onclick="goBackToForm()">Check In Another Player</button>
+    </div>
+  </div>
+
+  <script>
+    let selectedCourt = "";
+    let selectedSkill = "";
+    let selectedPlayers = "";
+
+    function clearSelected(groupName) {
+      const buttons = document.querySelectorAll(`.${groupName}`);
+      buttons.forEach(btn => btn.classList.remove('selected'));
+    }
+
+    function setCourt(button, court) {
+      selectedCourt = court;
+      clearSelected('court');
+      button.classList.add('selected');
+    }
+
+    function setSkill(button, skill) {
+      selectedSkill = skill;
+      clearSelected('skill');
+      button.classList.add('selected');
+    }
+
+    function setPlayers(button, players) {
+      selectedPlayers = players;
+      clearSelected('players');
+      button.classList.add('selected');
+    }
+
+    // Assign group classes for toggling selection
+    window.onload = () => {
+      document.querySelectorAll("button").forEach(btn => {
+        if (btn.innerText === "Half" || btn.innerText === "Full") btn.classList.add("court");
+        else if (["Beginner", "Intermediate", "Advanced"].includes(btn.innerText)) btn.classList.add("skill");
+        else if (["0", "1", "2", "3", "4"].includes(btn.innerText)) btn.classList.add("players");
+      });
+    };
+
+    function generateTicketNumber() {
+      return Math.floor(1000 + Math.random() * 9000); // Random 4-digit number
+    }
+
+    function goBackToForm() {
+      // Reset all selections
+      selectedCourt = "";
+      selectedSkill = "";
+      selectedPlayers = "";
+      
+      // Clear all selected button states
+      clearSelected('court');
+      clearSelected('skill');
+      clearSelected('players');
+      
+      // Show form screen and hide thank you screen
+      document.getElementById("thankYouScreen").style.display = "none";
+      document.getElementById("formScreen").style.display = "block";
+    }
+
+    function submitForm() {
+      if (!selectedCourt || !selectedSkill || selectedPlayers === "") {
+        alert("Please fill out all fields.");
+        return;
+      }
+
+      const ticketNumber = generateTicketNumber();
+
+      // Show thank you screen
+      document.getElementById("formScreen").style.display = "none";
+      document.getElementById("thankYouScreen").style.display = "block";
+      document.getElementById("ticketDisplay").innerText = "#" + ticketNumber;
+
+      // Submit to Apps Script
+      const formData = new URLSearchParams();
+      formData.append("ticketNumber", ticketNumber);
+      formData.append("courtType", selectedCourt);
+      formData.append("skillLevel", selectedSkill);
+      formData.append("playersNeeded", selectedPlayers);
+
+      fetch("https://script.google.com/macros/s/AKfycbxr-1qIuIAetE0cPN-JL2C1gGVWDFau83QZ1rMz6sHf5hE2IHa-kWCTu26XlfoPw-Gs/exec", {
+        method: "POST",
+        body: formData
+      }).then(res => res.text())
+        .then(data => console.log(data))
+        .catch(err => console.error("Error!", err));
+
+      // Removed the auto-refresh setTimeout
+    }
+  </script>
+
+</body>
+</html>
